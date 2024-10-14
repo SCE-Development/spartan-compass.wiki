@@ -100,7 +100,6 @@ Now, to implement this into our code, we'll define our schema to model this
 
 ```ts
 // src/lib/db/schema.ts
-***
 import { pgTable, serial, text, integer, primaryKey } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
