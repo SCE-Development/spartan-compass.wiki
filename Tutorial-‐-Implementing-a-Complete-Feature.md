@@ -53,3 +53,239 @@ pnpx shadcn@latest add button
 
 To learn more about this, I highly recommend reading through the Nextjs [project structure docs](https://nextjs.org/docs/getting-started/project-structure), which also explain other reserved file names like `head.tsx`, `loading.tsx`, and `error.tsx` and their specific purposes in Next.js projects
 
+# Starting the implementation
+Now that we understand the layout of the repo, we can start implementing the search feature.
+
+First, let's switch to the `tutorial-start` branch, which will have a stripped down version of our repo.
+
+```sh
+git checkout tutorial-start
+```
+
+> [!NOTE]
+> Don't commit any of your code to this branch, keep all your changes local and discard them at the end
+
+> [!TIP]
+> If you're having trouble at any part of this, feel free to reference the completed code [here](https://github.com/SCE-Development/spartan-compass/tree/tutorial-dont-merge/)
+
+We're going to begin with the database schema, then move on to the frontend, and finally tackle the backend. This approach allows us to define the data structure first, which will guide the development of the user interface and the API endpoints.
+
+## Database
+For our complete database implementation, we need to
+- Define our schema
+- Generate and push our migrations
+- Seed our database
+
+> [!NOTE]
+> You probably won't have to a do any of this database setup yourself when implementing any features since it'll all be done already, but it's good to learn
+
+### Designing the Database Schema
+First, let's design the schema for our courses. In this tutorial, we'll keep it simple and focus on two tables: the professors table and the courses table.
+
+When thinking about the structure, it's important to consider the relationships between the entities. In this case, we know that a professor can teach multiple courses, and the same course can be taught by multiple professors. This is a classic example of a many-to-many relationship.
+
+To represent this relationship in our schema, we'll need three tables:
+
+- The `professors` table will store information about individual professors, such as their name and department.
+- The `courses` table will contain details about each course, including the subject, course number, and an optional description.
+- A join table, which we'll call `professors_courses`, will establish the many-to-many relationship between professors and courses. This table will have two columns: `professorId and courseId`, which will reference the primary keys of the `professors` and `courses` tables, respectively.
+
+Here's a visual representation of the schema
+
+![diagram-export-3-11-2024-6_45_12-PM](https://github.com/SCE-Development/spartan-compass/assets/116788218/8915acd1-6ca5-414e-aab1-1a1144bfffb9)
+
+As you can see, the `professors_courses` table acts as a bridge between the `professors` and `courses` tables, allowing us to associate multiple professors with multiple courses.
+
+Now, to implement this into our code, we'll define our schema to model this
+
+```ts
+// src/lib/db/test-schema.ts
+***
+import { pgTable, serial, text, integer, primaryKey } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+
+// Define the `professors` table with id, name, and department columns.
+// - `id` is a serial column used as the primary key.
+// - `name` and `department` are text columns that cannot be null.
+export const professorsTable = pgTable('professors', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  department: text('department').notNull()
+});
+
+// Define the `courses` table with id, subject, courseNumber, and an optional description.
+// - `id` is a serial column and primary key.
+// - `subject` and `courseNumber` are text columns that cannot be null.
+// - `description` is an optional text column.
+export const coursesTable = pgTable('courses', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  subject: text('subject').notNull(),
+  courseNumber: integer('course_number').notNull(),
+  description: text('description')
+});
+
+// Define a join table `professors_courses` to establish a many-to-many relationship
+// between `professors` and `courses` through `professorId` and `courseId`.
+// Both fields reference the primary keys of their respective tables and cannot be null.
+// The combination of `professorId` and `courseId` is used as a composite primary key for this table.
+export const professorsCoursesTable = pgTable(
+  'professors_courses',
+  {
+  professorId: integer('professor_id')
+      .notNull()
+      .references(() => professorsTable.id), // Reference professor's id
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => coursesTable.id) // Reference course's id
+	},
+  (table) => ({
+    pk: primaryKey({ columns: [table.professorId, table.courseId] }) // Composite primary key
+  })
+);
+
+// Define relationships for the join table. This part of the code specifies
+// how records in the `professors_courses` table are related to records in the
+// `professors` and `courses` tables, facilitating easier data retrieval and manipulation.
+export const professorsCoursesRelations = relations(professorsCoursesTable, ({ one }) => ({
+  professor: one(professorsTable, {
+    fields: [professorsCoursesTable.professorId],
+    references: [professorsTable.id]
+  }),
+  course: one(coursesTable, {
+    fields: [professorsCoursesTable.courseId],
+    references: [coursesTable.id]
+  })
+}));
+```
+
+### Generating and Applying Migrations
+
+Now that we have our schema defined, we need to apply these changes to our local database using Drizzle Kit's migration system.
+
+First, update the `drizzle.config.ts` file to use the test schema:
+
+```ts
+// drizzle.config.ts
+
+// ...
+
+export default {
+  schema: './src/lib/db/test-schema.ts', // Update this line
+  // ...
+} satisfies Config;
+```
+
+Then, generate the migration files by running:
+
+```sh
+bun run db:generate
+```
+
+Finally, apply the migrations to your local database:
+
+```sh
+bun run db:migrate
+```
+
+This process ensures that your local database schema is in sync with your codebase. With the migrations applied, you're ready to seed the database with some test data.
+
+> [!WARNING]
+> When trying to delete migrations, never delete the files themselves as this will mess with drizzle. You should instead run
+> ```sh
+> bun run db:drop
+> ```
+
+### Seeding the Database
+
+With the database set up, it's time to populate it with placeholder data to simulate a real-world scenario. This process is known as _seeding_.
+
+Create a seeding script `src/lib/db/seed.ts` with the following code:
+
+```ts
+import { db } from './db.server';
+import { professorsTable, coursesTable, professorsCoursesTable } from './schema';
+
+const main = async () => {
+  try {
+    console.log('Seeding database');
+    await db.delete(professorsCoursesTable);
+    await db.delete(professorsTable);
+    await db.delete(coursesTable);
+
+    console.log('Inserting data');
+    const professors = [
+      { id: 1, name: 'John Smith', department: 'Mathematics' },
+      { id: 2, name: 'Jane Doe', department: 'Science' },
+      { id: 3, name: 'Bob Johnson', department: 'History' },
+      { id: 4, name: 'Alice Williams', department: 'Mathematics' },
+      { id: 5, name: 'Charlie Brown', department: 'Science' },
+      { id: 6, name: 'David Davis', department: 'History' },
+      { id: 7, name: 'Eva Green', department: 'Computer Science' },
+      { id: 8, name: 'Michael Brown', department: 'Engineering' }
+    ];
+    const courses = [
+      { id: 1, title: 'Calculus', subject: 'MATH', courseNumber: 106, description: 'An introductory course to calculus' },
+      { id: 2, title: 'Biology', subject: 'SCI', courseNumber: 105, description: 'An introductory course to biology' },
+      { id: 3, title: 'World War II', subject: 'HIST', courseNumber: 101, description: 'A course about World War II' },
+      { id: 4, title: 'Algebra', subject: 'MATH', courseNumber: 102, description: 'An introductory course to algebra' },
+      { id: 5, title: 'Chemistry', subject: 'SCI', courseNumber: 113, description: 'An introductory course to chemistry' },
+      { id: 6, title: 'World War I', subject: 'HIST', courseNumber: 121, description: 'A course about World War I' },
+      { id: 7, title: 'Advanced Calculus', subject: 'MATH', courseNumber: 201, description: 'An advanced course in calculus' },
+      { id: 8, title: 'Advanced Biology', subject: 'SCI', courseNumber: 241, description: 'An advanced course in biology' },
+      { id: 9, title: 'The Civil War', subject: 'HIST', courseNumber: 220, description: 'A course about The Civil War' },
+      { id: 10, title: 'Introduction to Programming', subject: 'COMPSCI', courseNumber: 101, description: 'An introductory course to programming' },
+      { id: 11, title: 'Engineering Principles', subject: 'ENG', courseNumber: 102, description: 'Fundamentals of engineering' }
+    ];
+    const professorsCourses = [
+      { professorId: 1, courseId: 1 },
+      { professorId: 1, courseId: 4 },
+      { professorId: 1, courseId: 7 },
+      { professorId: 2, courseId: 2 },
+      { professorId: 2, courseId: 5 },
+      { professorId: 2, courseId: 8 },
+      { professorId: 3, courseId: 3 },
+      { professorId: 3, courseId: 6 },
+      { professorId: 3, courseId: 9 },
+      { professorId: 4, courseId: 1 },
+      { professorId: 4, courseId: 4 },
+      { professorId: 4, courseId: 7 },
+      { professorId: 5, courseId: 2 },
+      { professorId: 5, courseId: 5 },
+      { professorId: 5, courseId: 8 },
+      { professorId: 7, courseId: 10 }, // COMPSCI professor teaching COMPSCI course
+      { professorId: 8, courseId: 11 }  // Engineering professor teaching ENG course
+    ];
+
+    await db.insert(professorsTable).values(professors);
+    await db.insert(coursesTable).values(courses);
+    await db.insert(professorsCoursesTable).values(professorsCourses);
+    console.log('Database seeded, press Ctrl+C to exit');
+  } catch (error) {
+    console.error(error);
+    throw new Error('Error seeding database');
+  }
+};
+
+main();
+```
+
+This script first deletes all existing data from the tables, then inserts placeholder data into the `professors`, `courses`, and `professorsCoursesTable` tables.
+
+Now run the script using
+```sh
+bun run db:seed
+```
+
+To verify the seeding process, use Drizzle Studio:
+
+```sh
+bun run db:studio
+```
+
+Visit https://local.drizzle.studio/ to view the tables and their data.
+
+![CleanShot 2024-03-10 at 17 41 11@2x](https://github.com/SCE-Development/spartan-compass/assets/116788218/e29eaef2-ec82-421d-b1e2-5084e5d476aa)
+
+With the seeded data in place, the database setup is complete, and we can move on to implementing the search
+
