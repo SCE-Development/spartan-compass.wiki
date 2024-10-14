@@ -8,14 +8,14 @@ Install [git](https://git-scm.com/downloads) and clone the repo:
 git clone https://github.com/SCE-Development/spartan-compass/
 ```
 
-### Installing pnpm
+### Installing bun
 
-- I recommend using [pnpm](https://pnpm.io/) for faster installations and efficient disk space usage compared to npm.
+- I recommend using [bun](https://bun.sh/) for faster installations and efficient disk space usage compared to npm.
 
-- Install pnpm with this command:
+- Install bun with this command:
 
 ```sh
-corepack enable
+curl -fsSL https://bun.sh/install | bash
 ```
 
 ### Running the Database
@@ -29,7 +29,7 @@ corepack enable
 2. Start the local database with:
 
 ```sh
-pnpm run db:dev
+bun run db:dev
 ```
 
 ### Setting up Environment Variables
@@ -54,9 +54,9 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
 3. Generate and run our database migrations on our local db and optionally seed it for sample data:
 
 ```sh
-pnpm run db:generate
-pnpm run db:migrate
-pnpm run db:seed
+bun run db:generate
+bun run db:migrate
+bun run db:seed
 ```
 
 ## Running the Application
@@ -64,13 +64,13 @@ pnpm run db:seed
 To start the application, you first need to install the dependencies with:
 
 ```sh
-pnpm install
+bun install
 ```
 
 Then, start the application with:
 
 ```sh
-pnpm dev
+bun dev
 ```
 
 Congrats! If you reached this step, everything should be working. If you had any issues, feel free to post them in the dev team channel.
