@@ -4,7 +4,7 @@ After reading our [Project Overview](https://github.com/SCE-Development/spartan-
 Before starting this tutorial
 - [ ] You've read through our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview/)
 - [ ] You've completed the [Dessert Problem](https://docs.google.com/document/d/1nMpUCihzsTXyMMUmo78Ow7qF211FAXp8hRd2fA04SwI/edit#heading=h.ozn6ffpbdybq) for Clark 
-- this isn't mandatory, but I highly recommend doing this first since it has a more traditional setup with a completely separate frontend and backend, making it easier to understand the data flow; in SvelteKit, you hop between the frontend and backend code a lot since it's a metaframework
+- this isn't mandatory, but I highly recommend doing this first since it has a more traditional setup with a completely separate frontend and backend, making it easier to understand the data flow; in Nextjs, you hop between the frontend and backend code a lot since it's a metaframework
 - [ ] The project is cloned and set up on your computer (see the "Getting Started" wiki [page](https://github.com/SCE-Development/spartan-compass/wiki/Getting-Started))
 
 ## The Feature
@@ -39,7 +39,7 @@ pnpx shadcn@latest add button
 
 ### App Directory
 
-- The `app` directory is where we define the routes of our project. Since SvelteKit uses file-based routing, our routes are determined by the file structure within this directory.
+- The `app` directory is where we define the routes of our project. Since Nextjs uses file-based routing, our routes are determined by the file structure within this directory.
 
 - You can think of routes as different pages or views in your application.
 
