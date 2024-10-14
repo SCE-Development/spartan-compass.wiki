@@ -26,10 +26,10 @@ curl -fsSL https://bun.sh/install | bash
 - For Mac: [here](https://docs.docker.com/desktop/mac/install/)
 - For Linux: [here](https://docs.docker.com/desktop/linux/install/)
 
-2. Start the local database with:
+2. Start the local databases with:
 
 ```sh
-bun run db:dev
+bun run db:start
 ```
 
 ### Setting up Environment Variables
