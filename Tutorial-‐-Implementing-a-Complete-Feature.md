@@ -99,7 +99,7 @@ As you can see, the `professors_courses` table acts as a bridge between the `pro
 Now, to implement this into our code, we'll define our schema to model this
 
 ```ts
-// src/lib/db/test-schema.ts
+// src/lib/db/schema.ts
 ***
 import { pgTable, serial, text, integer, primaryKey } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
@@ -171,7 +171,7 @@ First, update the `drizzle.config.ts` file to use the test schema:
 // ...
 
 export default {
-  schema: './src/lib/db/test-schema.ts', // Update this line
+  schema: './src/lib/db/schema.ts', // Update this line
   // ...
 } satisfies Config;
 ```
@@ -179,13 +179,13 @@ export default {
 Then, generate the migration files by running:
 
 ```sh
-bun run db:generate
+pnpx run db:generate
 ```
 
 Finally, apply the migrations to your local database:
 
 ```sh
-bun run db:migrate
+pnpx run db:migrate
 ```
 
 This process ensures that your local database schema is in sync with your codebase. With the migrations applied, you're ready to seed the database with some test data.
@@ -193,7 +193,7 @@ This process ensures that your local database schema is in sync with your codeba
 > [!WARNING]
 > When trying to delete migrations, never delete the files themselves as this will mess with drizzle. You should instead run
 > ```sh
-> bun run db:drop
+> pnpx run db:drop
 > ```
 
 ### Seeding the Database
@@ -203,7 +203,7 @@ With the database set up, it's time to populate it with placeholder data to simu
 Create a seeding script `src/lib/db/seed.ts` with the following code:
 
 ```ts
-import { db } from './db.server';
+import { db } from './db';
 import { professorsTable, coursesTable, professorsCoursesTable } from './schema';
 
 const main = async () => {
@@ -274,13 +274,13 @@ This script first deletes all existing data from the tables, then inserts placeh
 
 Now run the script using
 ```sh
-bun run db:seed
+pnpm run db:seed
 ```
 
 To verify the seeding process, use Drizzle Studio:
 
 ```sh
-bun run db:studio
+pnpm run db:studio
 ```
 
 Visit https://local.drizzle.studio/ to view the tables and their data.
