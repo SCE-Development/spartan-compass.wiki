@@ -34,7 +34,7 @@ In the root directory of our project, you will find a `src` directory, where the
 You can find more components at [shadcn UI components](https://ui.shadcn.com/docs/components/accordion).
 
 ```sh
-pnpx shadcn@latest add button
+bunx shadcn@latest add button
 ```
 
 ### App Directory
@@ -162,29 +162,29 @@ export const professorsCoursesRelations = relations(professorsCoursesTable, ({ o
 
 Now that we have our schema defined, we need to apply these changes to our local database using Drizzle Kit's migration system.
 
-First, update the `drizzle.config.ts` file to use the test schema:
+First, create a `drizzle.config.ts` file at the root of the project that uses this schema:
 
 ```ts
 // drizzle.config.ts
 
-// ...
-
-export default {
-  schema: './src/lib/db/schema.ts', // Update this line
-  // ...
-} satisfies Config;
+import { defineConfig } from "drizzle-kit";
+export default defineConfig({
+  dialect: "postgresql",
+  schema: "./src/lib/db/schema.ts",
+  out: "./drizzle",
+});
 ```
 
 Then, generate the migration files by running:
 
 ```sh
-pnpx run db:generate
+bunx run db:generate
 ```
 
 Finally, apply the migrations to your local database:
 
 ```sh
-pnpx run db:migrate
+bunx run db:migrate
 ```
 
 This process ensures that your local database schema is in sync with your codebase. With the migrations applied, you're ready to seed the database with some test data.
@@ -192,7 +192,7 @@ This process ensures that your local database schema is in sync with your codeba
 > [!WARNING]
 > When trying to delete migrations, never delete the files themselves as this will mess with drizzle. You should instead run
 > ```sh
-> pnpx run db:drop
+> bunx run db:drop
 > ```
 
 ### Seeding the Database
@@ -273,13 +273,13 @@ This script first deletes all existing data from the tables, then inserts placeh
 
 Now run the script using
 ```sh
-pnpm run db:seed
+bun run db:seed
 ```
 
 To verify the seeding process, use Drizzle Studio:
 
 ```sh
-pnpm run db:studio
+bun run db:studio
 ```
 
 Visit https://local.drizzle.studio/ to view the tables and their data.
