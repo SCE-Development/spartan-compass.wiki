@@ -31,4 +31,4 @@ In the root directory of our project, you will find a `src` directory, where the
 
 - To replicate this in Nextjs, we would create a directory under the `app` directory named `about`, and out page.tsx and layout.tsx in that directory would be responsible for rendering the content for the `/about` route.
 
-To learn more about this, I highly recommend reading through (Nextjs' project structure docs)[https://nextjs.org/docs/getting-started/project-structure]
+To learn more about this, I highly recommend reading through the Nextjs [project structure docs](https://nextjs.org/docs/getting-started/project-structure)
