@@ -32,6 +32,16 @@ curl -fsSL https://bun.sh/install | bash
 bun run db:start
 ```
 
+3. Setup RedisInsight:
+
+Once your containers are ready, visit `http://localhost:5540/` and accept the terms of service.
+
+Then, click Add Redis Database on the top left, and enter `redis` for the host and `6379` for the port.
+
+Once you've done this, you should be able to preview what our redis instance looks like.
+
+![CleanShot 2024-10-14 at 16 58 02](https://github.com/user-attachments/assets/0312d5bb-79a4-4ad0-a47d-aa043bbb4329)
+
 ### Setting up Environment Variables
 
 To connect to the local database instance, you need to create a `.env` file with the appropriate `DATABASE_URL`.
