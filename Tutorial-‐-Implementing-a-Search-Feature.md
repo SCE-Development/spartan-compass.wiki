@@ -377,12 +377,18 @@ export default function Search({ result }: { result: CourseResult[] }) { // we u
   }, []);
 
   const handleSubmit = useCallback(() => {
-    // TODO: Implement submit logic
-    console.log("Submitted:", {
-      subject: selectedSubject,
-      courseNumber: selectedCourseNumber,
-    });
-  }, [selectedSubject, selectedCourseNumber]);
+    // to handle our search, we'll redirect to the course page with the corresponding id. on our course page, we'll fetch the data we need
+    if (selectedSubject && selectedCourseNumber) {
+      const selectedCourse = result.find(
+        (course) =>
+          course.subject === selectedSubject &&
+          course.courseNumber === selectedCourseNumber
+      );
+      if (selectedCourse) {
+        router.push(`/courses/${selectedCourse.id}`);
+      }
+    }
+  }, [selectedSubject, selectedCourseNumber, result, router]);
 
   return (
     <div className="container mx-auto h-screen flex items-center justify-center">
