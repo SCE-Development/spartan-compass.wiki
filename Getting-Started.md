@@ -59,7 +59,7 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
 ```
 
 > [!WARNING]
-> Only do the third step after the [Tutorial - Implementing a Complete Feature](https://github.com/SCE-Development/spartan-compass/wiki/Tutorial-%E2%80%90-Implementing-a-complete-feature)
+> Only do the third step after the [Tutorial - Implementing a Complete Feature](https://github.com/SCE-Development/spartan-compass/wiki/Tutorial-%E2%80%90-Implementing-a-Search-Feature)
 
 3. Generate and run our database migrations on our local db and optionally seed it for sample data:
 
