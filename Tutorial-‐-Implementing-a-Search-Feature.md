@@ -1,81 +1,69 @@
-
 After reading our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview), you might still be confused about how all these pieces fit together. On this page, we're going to walk through implementing a new feature completely, from frontend to backend, using most parts of the stack.
 
-Before starting this tutorial
-- [ ] You've read through our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview/)
-- [ ] You've completed the [Dessert Problem](https://docs.google.com/document/d/1nMpUCihzsTXyMMUmo78Ow7qF211FAXp8hRd2fA04SwI/edit#heading=h.ozn6ffpbdybq) for Clark 
-- this isn't mandatory, but I highly recommend doing this first since it has a more traditional setup with a completely separate frontend and backend, making it easier to understand the data flow; in Nextjs, you hop between the frontend and backend code a lot since it's a metaframework
-- [ ] The project is cloned and set up on your computer (see the "Getting Started" wiki [page](https://github.com/SCE-Development/spartan-compass/wiki/Getting-Started))
+Before starting this tutorial:
+- [ ] You've read through our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview/).
+- [ ] You've completed the [Dessert Problem](https://docs.google.com/document/d/1nMpUCihzsTXyMMUmo78Ow7qF211FAXp8hRd2fA04SwI/edit#heading=h.ozn6ffpbdybq) for Clark.
+  - This isn't mandatory, but I highly recommend doing this first since it has a more traditional setup with a completely separate frontend and backend, making it easier to understand the data flow. In Next.js, you hop between the frontend and backend code a lot since it's a metaframework.
+- [ ] The project is cloned and set up on your computer (see the "Getting Started" wiki [page](https://github.com/SCE-Development/spartan-compass/wiki/Getting-Started)).
 
 ## The Feature
 The feature we'll be implementing is a Course Search feature, which will let users choose a subject and a class number and get a list of all the professors that teach that class.
 
-After reading our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview), you might still be confused about how all these pieces fit together. On this page, we're going to walk through implementing a new feature completely, from frontend to backend, using most parts of the stack.
-
 ## Repo Layout/Overview
-
 In the root directory of our project, you will find a `src` directory, where the source code of our web app resides. This is where we'll be spending most of our time.
 
 - Under the `src` directory, we have 3 directories: `app`, `components`, and `lib`.
 
 ### Lib Directory
-
 - The `lib` directory is where we place utility functions, helper modules, and other reusable code that is not directly related to a specific route or component.
 - This directory may contain modules for database access, API utilities, or general helper functions that can be imported across the project to simplify and standardize code.
-- For example under `lib/db/schema.ts` will contain our database schema for our app.
+- For example, under `lib/db/schema.ts` you will find our database schema for our app.
 
 ### Components Directory
-
 - The `components` directory is where we store reusable UI components that can be shared across different pages and features of our application. These components can include buttons, modals, form inputs, and more.
 - We use `shadcn` to install and manage common components. For example, to add a button component, you can run:
-
-You can find more components at [shadcn UI components](https://ui.shadcn.com/docs/components/accordion).
 
 ```sh
 bunx shadcn@latest add button
 ```
 
+You can find more components at [shadcn UI components](https://ui.shadcn.com/docs/components/accordion).
+
 ### App Directory
-
-- The `app` directory is where we define the routes of our project. Since Nextjs uses file-based routing, our routes are determined by the file structure within this directory.
-
+- The `app` directory is where we define the routes of our project. Since Next.js uses file-based routing, our routes are determined by the file structure within this directory.
 - You can think of routes as different pages or views in your application.
-
 - For example, when we visit `https://sce.sjsu.edu/`, this is the root route.
-
 - This corresponds to the root of our `app` directory. The `page.tsx` and `layout.tsx` files in the root of the `app` directory handle this root route.
-
 - If we navigate to `https://sce.sjsu.edu/about`, this would be the `/about` route.
+- To replicate this in Next.js, we would create a directory under the `app` directory named `about`, and the `page.tsx` and `layout.tsx` in that directory would be responsible for rendering the content for the `/about` route.
 
-- To replicate this in Nextjs, we would create a directory under the `app` directory named `about`, and out page.tsx and layout.tsx in that directory would be responsible for rendering the content for the `/about` route.
+To learn more about this, I highly recommend reading through the Next.js [project structure docs](https://nextjs.org/docs/getting-started/project-structure), which also explain other reserved file names like `head.tsx`, `loading.tsx`, and `error.tsx` and their specific purposes in Next.js projects.
 
-To learn more about this, I highly recommend reading through the Nextjs [project structure docs](https://nextjs.org/docs/getting-started/project-structure), which also explain other reserved file names like `head.tsx`, `loading.tsx`, and `error.tsx` and their specific purposes in Next.js projects
-
-# Starting the implementation
+## Starting the Implementation
 Now that we understand the layout of the repo, we can start implementing the search feature.
 
-First, let's switch to the `tutorial-start` branch, which will have a stripped down version of our repo.
+First, let's switch to the `tutorial-start` branch, which will have a stripped-down version of our repo.
 
 ```sh
 git checkout tutorial-start
 ```
 
 > [!NOTE]
-> Don't commit any of your code to this branch, keep all your changes local and discard them at the end
+> Don't commit any of your code to this branch. Keep all your changes local and discard them at the end.
 
 > [!TIP]
-> If you're having trouble at any part of this, feel free to reference the completed code [here](https://github.com/SCE-Development/spartan-compass/tree/tutorial-dont-merge/)
+> If you're having trouble at any part of this, feel free to reference the completed code [here](https://github.com/SCE-Development/spartan-compass/tree/tutorial-dont-merge/).
 
 We're going to begin with the database schema, then move on to the frontend, and finally tackle the backend. This approach allows us to define the data structure first, which will guide the development of the user interface and the API endpoints.
 
 ## Database
-For our complete database implementation, we need to
+For our complete database implementation, we need to:
 - Define our schema
 - Generate and push our migrations
 - Seed our database
 
 > [!NOTE]
-> You probably won't have to a do any of this database setup yourself when implementing any features since it'll all be done already, but it's good to learn
+> You probably won't have to do any of this database setup yourself when implementing features since it will already be done, but it's good to learn.
 
 ### Designing the Database Schema
 First, let's design the schema for our courses. In this tutorial, we'll keep it simple and focus on two tables: the professors table and the courses table.
@@ -86,15 +74,15 @@ To represent this relationship in our schema, we'll need three tables:
 
 - The `professors` table will store information about individual professors, such as their name and department.
 - The `courses` table will contain details about each course, including the subject, course number, and an optional description.
-- A join table, which we'll call `professors_courses`, will establish the many-to-many relationship between professors and courses. This table will have two columns: `professorId and courseId`, which will reference the primary keys of the `professors` and `courses` tables, respectively.
+- A join table, which we'll call `professors_courses`, will establish the many-to-many relationship between professors and courses. This table will have two columns: `professorId` and `courseId`, which will reference the primary keys of the `professors` and `courses` tables, respectively.
 
-Here's a visual representation of the schema
+Here's a visual representation of the schema:
 
 ![diagram-export-3-11-2024-6_45_12-PM](https://github.com/SCE-Development/spartan-compass/assets/116788218/8915acd1-6ca5-414e-aab1-1a1144bfffb9)
 
 As you can see, the `professors_courses` table acts as a bridge between the `professors` and `courses` tables, allowing us to associate multiple professors with multiple courses.
 
-Now, to implement this into our code, we'll define our schema to model this
+Now, to implement this in our code, we'll define our schema to model this:
 
 ```ts
 // src/lib/db/schema.ts
@@ -129,13 +117,13 @@ export const coursesTable = pgTable('courses', {
 export const professorsCoursesTable = pgTable(
   'professors_courses',
   {
-  professorId: integer('professor_id')
+    professorId: integer('professor_id')
       .notNull()
       .references(() => professorsTable.id), // Reference professor's id
     courseId: integer('course_id')
       .notNull()
       .references(() => coursesTable.id) // Reference course's id
-	},
+  },
   (table) => ({
     pk: primaryKey({ columns: [table.professorId, table.courseId] }) // Composite primary key
   })
@@ -157,7 +145,6 @@ export const professorsCoursesRelations = relations(professorsCoursesTable, ({ o
 ```
 
 ### Generating and Applying Migrations
-
 Now that we have our schema defined, we need to apply these changes to our local database using Drizzle Kit's migration system.
 
 First, create a `drizzle.config.ts` file at the root of the project that uses this schema:
@@ -188,13 +175,12 @@ bunx run db:migrate
 This process ensures that your local database schema is in sync with your codebase. With the migrations applied, you're ready to seed the database with some test data.
 
 > [!WARNING]
-> When trying to delete migrations, never delete the files themselves as this will mess with drizzle. You should instead run
+> When trying to delete migrations, never delete the files themselves as this will mess with Drizzle. You should instead run:
 > ```sh
 > bunx run db:drop
 > ```
 
 ### Seeding the Database
-
 With the database set up, it's time to populate it with placeholder data to simulate a real-world scenario. This process is known as _seeding_.
 
 Create a seeding script `src/lib/db/seed.ts` with the following code:
@@ -269,7 +255,8 @@ main();
 
 This script first deletes all existing data from the tables, then inserts placeholder data into the `professors`, `courses`, and `professorsCoursesTable` tables.
 
-Now run the script using
+Now run the script using:
+
 ```sh
 bun run db:seed
 ```
@@ -284,10 +271,10 @@ Visit https://local.drizzle.studio/ to view the tables and their data.
 
 ![CleanShot 2024-03-10 at 17 41 11@2x](https://github.com/SCE-Development/spartan-compass/assets/116788218/e29eaef2-ec82-421d-b1e2-5084e5d476aa)
 
-With the seeded data in place, the database setup is complete, and we can move on to implementing the search
+With the seeded data in place, the database setup is complete, and we can move on to implementing the search.
 
-# Backend
-For this tutorial, we'll be implementing a search on our `/` route. We'll start by creating a page.tsx in our root `app` route. Visit `http://localhost:3000` while your dev server is running to see the changes locally. Whenever you save your files, your browser will hot reload to reflect the changes.
+## Backend
+For this tutorial, we'll be implementing a search on our `/` route. We'll start by creating a `page.tsx` in our root `app` route. Visit `http://localhost:3000` while your dev server is running to see the changes locally. Whenever you save your files, your browser will hot reload to reflect the changes.
 
 To start, we'll get our data that we need from our database using Drizzle to populate our search inputs.
 
@@ -297,7 +284,7 @@ To start, we'll import shadcn's button and select components. If it asks to over
 bunx shadcn@latest add button select
 ```
 
-Then, in our root `page.tsx`, we'll call our DB to get our course information from the database. Since we're using a server component, we can safely call our database in our page since it will be rendered on the server. I highly recommend reading the [server component](https://nextjs.org/docs/app/building-your-application/rendering/server-components) docs to understand this concept more, but essentially whenever you declare a component as `async`, it'll be rendered on the server, allowing you to write traditionally server-only code within our component.
+Then, in our root `page.tsx`, we'll call our database to get our course information. Since we're using a server component, we can safely call our database in our page since it will be rendered on the server. I highly recommend reading the [server component](https://nextjs.org/docs/app/building-your-application/rendering/server-components) docs to understand this concept more, but essentially whenever you declare a component as `async`, it'll be rendered on the server, allowing you to write traditionally server-only code within our component.
 
 ```ts
 import Search from "@/components/search";
@@ -327,12 +314,12 @@ export default async function Home() {
 }
 ```
 
-We'll then create a `Search` component that we want to display on our homepage. We want our component to have one select box for the course subject along with one select box for our course numbers which gets populated based on which course subject they choose, along with a search button on the right.
+We'll then create a `Search` component that we want to display on our homepage. We want our component to have one select box for the course subject along with one select box for our course numbers, which gets populated based on which course subject they choose, along with a search button on the right.
 
 ```ts
 // src/components/search.tsx
 
-"use client"; // since components in next are server components by default, we need to mark this component to be a client component (since we have user-interactive hooks like useState)
+"use client"; // since components in Next.js are server components by default, we need to mark this component to be a client component (since we have user-interactive hooks like useState)
 
 import { useState, useMemo, useCallback } from "react";
 import { CourseResult } from "@/app/page";
@@ -442,7 +429,7 @@ export default function Search({ result }: { result: CourseResult[] }) { // we u
 }
 ```
 
-Now, we can import this component and pass it our result in our root `page.tsx`
+Now, we can import this component and pass it our result in our root `page.tsx`:
 
 ```ts
 export default async function Home() {
@@ -452,7 +439,7 @@ export default async function Home() {
 }
 ```
 
-Now that we have our search implemented, we'll create [dynamic route](https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes) for our courses to show information for the course that corresponds to the id. For now we'll just show the information fetched from our db.
+Now that we have our search implemented, we'll create a [dynamic route](https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes) for our courses to show information for the course that corresponds to the id. For now, we'll just show the information fetched from our database.
 
 ```tsx
 // src/app/courses/[id]/page.tsx
@@ -474,4 +461,4 @@ export default async function CoursePage({
 }
 ```
 
-Now when you search a course, it should throw a redirect to that courses id, and show us all the information from our database corresponding to that course.
+Now when you search for a course, it should redirect to that course's id and show all the information from our database corresponding to that course.
