@@ -442,4 +442,5 @@ export default async function Home() {
   const result = await getCourses();
 
   return <Search result={result} />;
-}```
+}
+```
