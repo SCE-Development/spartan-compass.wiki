@@ -52,10 +52,11 @@ To connect to the local database instance, you need to create a `.env` file with
 cp .env.example .env
 ```
 
-2. Open the `.env` file and update the `DATABASE_URL` value to point to your local database instance:
+2. Open the `.env` file and update the `DATABASE_URL` value to point to your local database instance as well as our `REDIS_URL`:
 
 ```
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
+REDIS_URL="redis://localhost:6379"
 ```
 
 > [!WARNING]
