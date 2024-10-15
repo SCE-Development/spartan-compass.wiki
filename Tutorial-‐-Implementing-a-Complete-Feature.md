@@ -288,3 +288,149 @@ Visit https://local.drizzle.studio/ to view the tables and their data.
 
 With the seeded data in place, the database setup is complete, and we can move on to implementing the search
 
+# Backend
+For this tutorial, we'll be implementing a search on our `/` route. We'll start by creating a page.tsx in our root `app` route. Visit `http://localhost:3000` while your dev server is running to see the changes locally. Whenever you save your files, your browser will hot reload to reflect the changes.
+
+To start, we'll get our data that we need from our database using Drizzle to populate our search inputs.
+
+To start, we'll import shadcn's button and select components. If it asks to override components, say no.
+
+```sh
+bunx shadcn@latest add button select
+```
+
+Then, in our root `page.tsx`, we'll call our DB to get our course information from the database. Since we're using a server component, we can safely call our database in our page since it will be rendered on the server. I highly recommend reading the [server component](https://nextjs.org/docs/app/building-your-application/rendering/server-components) docs to understand this concept more, but essentially whenever you declare a component as `async`, it'll be rendered on the server, allowing you to write traditionally server-only code within our component.
+
+```ts
+import Search from "@/components/search";
+import { db } from "@/lib/db";
+import { coursesTable } from "@/lib/db/schema";
+import { asc } from "drizzle-orm";
+
+// we're separating this into its own function so we can infer the type to use in our Search component
+const getCourses = async () => {
+  return db
+    .select({
+      id: coursesTable.id,
+      title: coursesTable.title,
+      subject: coursesTable.subject,
+      courseNumber: coursesTable.courseNumber,
+    })
+    .from(coursesTable)
+    .orderBy(asc(coursesTable.subject));
+};
+
+export type CourseResult = Awaited<ReturnType<typeof getCourses>>[number];
+
+export default async function Home() {
+  const result = await getCourses();
+
+  return null;
+}
+```
+
+We'll then create a `Search` component that we want to display on our homepage. We want our component to have one select box for the course subject along with one select box for our course numbers which gets populated based on which course subject they choose, along with a search button on the right.
+
+```ts
+// src/components/search.tsx
+
+"use client"; // since components in next are server components by default, we need to mark this component to be a client component (since we have user-interactive hooks like useState)
+
+import { useState, useMemo, useCallback } from "react";
+import { CourseResult } from "@/app/page";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export default function Search({ result }: { result: CourseResult[] }) {
+  const [selectedSubject, setSelectedSubject] = useState<string>("");
+  const [selectedCourseNumber, setSelectedCourseNumber] = useState<
+    number | null
+  >(null);
+
+  const subjects = useMemo(() => {
+    return Array.from(new Set(result.map((course) => course.subject)));
+  }, [result]);
+
+  const courseNumbers = useMemo(() => {
+    return Array.from(
+      new Set(
+        result
+          .filter(
+            (course) => !selectedSubject || course.subject === selectedSubject
+          )
+          .map((course) => course.courseNumber)
+      )
+    );
+  }, [result, selectedSubject]);
+
+  const handleSubjectChange = useCallback((value: string) => {
+    setSelectedSubject(value);
+    setSelectedCourseNumber(null);
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    // TODO: Implement submit logic
+    console.log("Submitted:", {
+      subject: selectedSubject,
+      courseNumber: selectedCourseNumber,
+    });
+  }, [selectedSubject, selectedCourseNumber]);
+
+  return (
+    <div className="container mx-auto h-screen flex items-center justify-center">
+      <div className="flex flex-row items-center space-x-4">
+        <Select onValueChange={handleSubjectChange}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Select a subject" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Subjects</SelectLabel>
+              {subjects.map((subject) => (
+                <SelectItem key={subject} value={subject}>
+                  {subject}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        <Select
+          onValueChange={(value) => setSelectedCourseNumber(Number(value))}
+          disabled={!selectedSubject}
+          value={selectedCourseNumber?.toString() || ""}
+        >
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Select a course number" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Course Numbers</SelectLabel>
+              {courseNumbers.map((number) => (
+                <SelectItem key={number} value={number.toString()}>
+                  {number}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        <button
+          onClick={handleSubmit}
+          disabled={!selectedSubject || !selectedCourseNumber}
+          className="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300 disabled:cursor-not-allowed"
+        >
+          Submit
+        </button>
+      </div>
+    </div>
+  );
+}
+```
