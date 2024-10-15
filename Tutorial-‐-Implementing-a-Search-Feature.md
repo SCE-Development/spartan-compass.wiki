@@ -10,8 +10,6 @@ Before starting this tutorial
 ## The Feature
 The feature we'll be implementing is a Course Search feature, which will let users choose a subject and a class number and get a list of all the professors that teach that class.
 
-ADD IMAGE HERE
-
 After reading our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview), you might still be confused about how all these pieces fit together. On this page, we're going to walk through implementing a new feature completely, from frontend to backend, using most parts of the stack.
 
 ## Repo Layout/Overview
