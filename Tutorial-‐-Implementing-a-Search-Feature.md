@@ -52,7 +52,7 @@ git checkout tutorial-start
 > Don't commit any of your code to this branch. Keep all your changes local and discard them at the end.
 
 > [!TIP]
-> If you're having trouble at any part of this, feel free to reference the completed code [here](https://github.com/SCE-Development/spartan-compass/tree/tutorial-dont-merge/).
+> If you're having trouble at any part of this, feel free to reference the completed code [here](https://github.com/SCE-Development/spartan-compass/tree/tutorial-end/).
 
 We're going to begin with the database schema, then move on to the frontend, and finally tackle the backend. This approach allows us to define the data structure first, which will guide the development of the user interface and the API endpoints.
 
