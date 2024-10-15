@@ -347,17 +347,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
-export default function Search({ result }: { result: CourseResult[] }) {
+export default function Search({ result }: { result: CourseResult[] }) { // we use our inferred type from our root `page.tsx`
   const [selectedSubject, setSelectedSubject] = useState<string>("");
   const [selectedCourseNumber, setSelectedCourseNumber] = useState<
     number | null
   >(null);
 
+  // show only the unique subjects
   const subjects = useMemo(() => {
     return Array.from(new Set(result.map((course) => course.subject)));
   }, [result]);
 
+  // show only the course numbers that correspond with our selected course subject
   const courseNumbers = useMemo(() => {
     return Array.from(
       new Set(
@@ -422,15 +425,23 @@ export default function Search({ result }: { result: CourseResult[] }) {
           </SelectContent>
         </Select>
 
-        <button
+        <Button
           onClick={handleSubmit}
           disabled={!selectedSubject || !selectedCourseNumber}
-          className="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
           Submit
-        </button>
+        </Button>
       </div>
     </div>
   );
 }
 ```
+
+Now, we can import this component and pass it our result in our root `page.tsx`
+
+```ts
+export default async function Home() {
+  const result = await getCourses();
+
+  return <Search result={result} />;
+}```
