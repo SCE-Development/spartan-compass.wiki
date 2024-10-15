@@ -85,4 +85,4 @@ bun dev
 
 Congrats! If you reached this step, everything should be working. If you had any issues, feel free to post them in the dev team channel.
 
-At this point, you should move on to [Tutorial - Implementing a Complete Feature](https://github.com/SCE-Development/spartan-compass/wiki/Tutorial-%E2%80%90-Implementing-a-complete-feature).
+At this point, you should move on to [Tutorial - Implementing a Complete Feature](https://github.com/SCE-Development/spartan-compass/wiki/Tutorial-%E2%80%90-Implementing-a-Search-Feature).
