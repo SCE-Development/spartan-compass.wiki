@@ -346,6 +346,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function Search({ result }: { result: CourseResult[] }) { // we use our inferred type from our root `page.tsx`
   const [selectedSubject, setSelectedSubject] = useState<string>("");
@@ -450,3 +451,27 @@ export default async function Home() {
   return <Search result={result} />;
 }
 ```
+
+Now that we have our search implemented, we'll create [dynamic route](https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes) for our courses to show information for the course that corresponds to the id. For now we'll just show the information fetched from our db.
+
+```tsx
+// src/app/courses/[id]/page.tsx
+
+import { db } from "@/lib/db";
+import { coursesTable } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+
+export default async function CoursePage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const result = await db
+    .select()
+    .from(coursesTable)
+    .where(eq(coursesTable.id, Number(params.id)));
+  return <pre>{JSON.stringify(result, null, 2)}</pre>;
+}
+```
+
+Now when you search a course, it should throw a redirect to that courses id, and show us all the information from our database corresponding to that course.
