@@ -78,7 +78,7 @@ To represent this relationship in our schema, we'll need three tables:
 
 Here's a visual representation of the schema:
 
-![diagram-export-3-11-2024-6_45_12-PM](https://github.com/SCE-Development/spartan-compass/assets/116788218/8915acd1-6ca5-414e-aab1-1a1144bfffb9)
+![image](https://github.com/user-attachments/assets/fbdd9b8e-bcca-450f-9fe4-4d23aaa81db7)
 
 As you can see, the `professors_courses` table acts as a bridge between the `professors` and `courses` tables, allowing us to associate multiple professors with multiple courses.
 
