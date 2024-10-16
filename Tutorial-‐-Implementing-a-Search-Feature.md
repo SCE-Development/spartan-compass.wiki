@@ -163,13 +163,13 @@ export default defineConfig({
 Then, generate the migration files by running:
 
 ```sh
-bunx run db:generate
+bun run db:generate
 ```
 
 Finally, apply the migrations to your local database:
 
 ```sh
-bunx run db:migrate
+bun run db:migrate
 ```
 
 This process ensures that your local database schema is in sync with your codebase. With the migrations applied, you're ready to seed the database with some test data.
@@ -177,7 +177,7 @@ This process ensures that your local database schema is in sync with your codeba
 > [!WARNING]
 > When trying to delete migrations, never delete the files themselves as this will mess with Drizzle. You should instead run:
 > ```sh
-> bunx run db:drop
+> bun run db:drop
 > ```
 
 ### Seeding the Database
