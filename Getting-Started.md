@@ -15,7 +15,11 @@ git clone https://github.com/SCE-Development/spartan-compass/
 - Install bun with this command:
 
 ```sh
+# Unix
 curl -fsSL https://bun.sh/install | bash
+
+# Windows
+powershell -c "irm bun.sh/install.ps1 | iex"
 ```
 
 ### Running the Database
