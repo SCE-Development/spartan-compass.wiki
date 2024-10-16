@@ -46,10 +46,10 @@ Once you've done this, you should be able to preview what our redis instance loo
 
 To connect to the local database instance, you need to create a `.env` file with the appropriate `DATABASE_URL`.
 
-1. Copy the `.env.example` file:
+1. Create a `.env` file in your project root:
 
 ```sh
-cp .env.example .env
+touch .env
 ```
 
 2. Open the `.env` file and update the `DATABASE_URL` value to point to your local database instance as well as our `REDIS_URL`:
