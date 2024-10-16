@@ -186,7 +186,7 @@ With the database set up, it's time to populate it with placeholder data to simu
 Create a seeding script `src/lib/db/seed.ts` with the following code:
 
 ```ts
-import { db } from './db';
+import { db } from '.';
 import { professorsTable, coursesTable, professorsCoursesTable } from './schema';
 
 const main = async () => {
