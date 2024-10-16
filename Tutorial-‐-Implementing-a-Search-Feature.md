@@ -341,6 +341,8 @@ export default function Search({ result }: { result: CourseResult[] }) { // we u
     number | null
   >(null);
 
+  const router = useRouter();
+
   // show only the unique subjects
   const subjects = useMemo(() => {
     return Array.from(new Set(result.map((course) => course.subject)));
