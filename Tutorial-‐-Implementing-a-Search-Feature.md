@@ -1,4 +1,4 @@
-After reading our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview), you might still be confused about how all these pieces fit together. On this page, we're going to walk through implementing a new feature completely, from frontend to backend, using most parts of the stack.
+On this page, we're going to walk through implementing a new feature completely, from frontend to backend, using most parts of the stack.
 
 Before starting this tutorial:
 - [ ] You've read through our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview/).
