@@ -1,1 +1,1 @@
-Welcome to the spartan-compass wiki!
+Welcome to the Spartan Compass Wiki!
