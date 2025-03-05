@@ -4,7 +4,7 @@ Before starting this tutorial:
 - [ ] You've read through our [Project Overview](https://github.com/SCE-Development/spartan-compass/wiki/Project-Overview/).
 - [ ] You've completed the [Dessert Problem](https://docs.google.com/document/d/1nMpUCihzsTXyMMUmo78Ow7qF211FAXp8hRd2fA04SwI/edit#heading=h.ozn6ffpbdybq) for Clark.
   - This isn't mandatory, but I highly recommend doing this first since it has a more traditional setup with a completely separate frontend and backend, making it easier to understand the data flow. In Next.js, you hop between the frontend and backend code a lot since it's a metaframework.
-- [ ] The project is cloned and set up on your computer (see the "Getting Started" wiki [page](https://github.com/SCE-Development/spartan-compass/README.md)).
+- [ ] The project is cloned and set up on your computer (see the repository README page [page](https://github.com/SCE-Development/spartan-compass/blob/dev/README.md)).
 
 ## The Feature
 The feature we'll be implementing is a Course Search feature, which will let users choose a subject and a class number and get a list of all the professors that teach that class.
